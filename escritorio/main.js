@@ -6,6 +6,8 @@ const { pathToFileURL } = require('url');
 const db = require('./servidor/db');
 const rutas = require('./servidor/rutas');
 
+require('./compat-electron22');
+
 const WEB = path.join(__dirname, 'web');
 
 protocol.registerSchemesAsPrivileged([
