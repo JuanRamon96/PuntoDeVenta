@@ -10,7 +10,8 @@
     "start": "npm run copiar && electron .",
     "test": "node pruebas/prueba.js",
     "dist:win": "npm run copiar && electron-builder --win",
-    "dist:mac": "npm run copiar && electron-builder --mac"
+    "dist:mac": "npm run copiar && electron-builder --mac",
+    "dist:win32": "npm run copiar && electron-builder --win --ia32 -c.electronVersion=43.9.2 -c.nsis.artifactName=VentasTool-Offline-Setup-${version}-32bits.${ext}"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

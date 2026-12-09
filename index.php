@@ -2,10 +2,12 @@
 // App de escritorio offline: al publicar una versión nueva, cambiar aquí versión, archivo y tamaño.
 // 'archivo' vacío = todavía no disponible (se muestra "Próximamente").
 $descargasApp = array(
-  'windows' => array('version' => '1.1.0', 'archivo' => 'descargas/VentasTool-Offline-Setup-1.1.0.exe', 'tamano' => '141 MB'),
+  'windows' => array('version' => '1.1.0', 'archivo' => 'descargas/VentasTool-Offline-Setup-1.1.0.exe', 'tamano' => '141 MB',
+    // Windows de 32 bits (Electron 43, última con 32 bits)
+    'alt' => 'descargas/VentasTool-Offline-Setup-1.1.0-32bits.exe', 'altTexto' => '¿Windows de 32 bits? Bájala aquí (120 MB)', 'titulo' => 'Windows de 64 bits'),
   'mac' => array('version' => '1.1.0', 'archivo' => 'descargas/VentasTool-Offline-1.1.0-arm64.dmg', 'tamano' => '148 MB',
     // Mac con procesador Intel (anteriores a 2020)
-    'intel' => 'descargas/VentasTool-Offline-1.1.0-x64.dmg', 'tamanoIntel' => '152 MB')
+    'alt' => 'descargas/VentasTool-Offline-1.1.0-x64.dmg', 'altTexto' => '¿Mac con Intel? Bájala aquí', 'titulo' => 'Mac con chip M1, M2, M3 o M4')
 );
 ?>
 <!DOCTYPE html>
@@ -276,7 +278,7 @@ $descargasApp = array(
               <div class="descargas">
 <?php
   $plataformas = array(
-    'windows' => array('nombre' => 'Windows', 'icono' => 'fa-brands fa-windows', 'detalle' => 'Windows 10 y 11 · 64 bits'),
+    'windows' => array('nombre' => 'Windows', 'icono' => 'fa-brands fa-windows', 'detalle' => 'Windows 10 y 11 · 64 y 32 bits'),
     'mac' => array('nombre' => 'MacBook', 'icono' => 'fa-brands fa-apple', 'detalle' => 'macOS 11 o superior')
   );
   foreach ($plataformas as $clave => $plat) {
@@ -290,10 +292,10 @@ $descargasApp = array(
                     <div class="descarga-detalle"><?php echo $plat['detalle']; ?></div>
                     <div class="descarga-version">Versión <?php echo htmlspecialchars($info['version']); ?><?php echo $info['tamano'] !== '' ? ' · ' . htmlspecialchars($info['tamano']) : ''; ?></div>
                   </div>
-<?php if ($disponible && !empty($info['intel'])) { ?>
+<?php if ($disponible && !empty($info['alt'])) { ?>
                   <div class="descarga-botones">
-                    <a class="btn btn-primario descarga-btn" href="<?php echo htmlspecialchars($info['archivo']); ?>" download title="Mac con chip M1, M2, M3 o M4"><i class="fa-solid fa-download"></i> Descargar</a>
-                    <a class="descarga-alt" href="<?php echo htmlspecialchars($info['intel']); ?>" download>¿Mac con Intel? Bájala aquí</a>
+                    <a class="btn btn-primario descarga-btn" href="<?php echo htmlspecialchars($info['archivo']); ?>" download title="<?php echo htmlspecialchars($info['titulo']); ?>"><i class="fa-solid fa-download"></i> Descargar</a>
+                    <a class="descarga-alt" href="<?php echo htmlspecialchars($info['alt']); ?>" download><?php echo htmlspecialchars($info['altTexto']); ?></a>
                   </div>
 <?php } else if ($disponible) { ?>
                   <a class="btn btn-primario descarga-btn" href="<?php echo htmlspecialchars($info['archivo']); ?>" download><i class="fa-solid fa-download"></i> Descargar</a>
