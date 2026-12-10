@@ -2,9 +2,9 @@
 // App de escritorio offline: al publicar una versión nueva, cambiar aquí versión, archivo y tamaño.
 // 'archivo' vacío = todavía no disponible (se muestra "Próximamente").
 $descargasApp = array(
-  'windows' => array('version' => '1.1.0', 'archivo' => 'descargas/VentasTool-Offline-Setup-1.1.0.exe', 'tamano' => '141 MB',
+  'windows' => array('version' => '1.1.1', 'archivo' => 'descargas/VentasTool-Offline-Setup-1.1.1.exe', 'tamano' => '141 MB',
     // Windows 7 / 8 / 32 bits (Electron 22, ver escritorio/compat-electron22.js)
-    'alt' => 'descargas/VentasTool-Offline-Setup-1.1.0-32bits.exe', 'altTexto' => '¿Windows 7 o de 32 bits? Bájala aquí (92 MB)', 'titulo' => 'Windows de 64 bits'),
+    'alt' => 'descargas/VentasTool-Offline-Setup-1.1.1-32bits.exe', 'altTexto' => '¿Windows 7 o de 32 bits? Bájala aquí (92 MB)', 'titulo' => 'Windows de 64 bits'),
   'mac' => array('version' => '1.1.0', 'archivo' => 'descargas/VentasTool-Offline-1.1.0-arm64.dmg', 'tamano' => '148 MB',
     // Mac con procesador Intel (anteriores a 2020)
     'alt' => 'descargas/VentasTool-Offline-1.1.0-x64.dmg', 'altTexto' => '¿Mac con Intel? Bájala aquí', 'titulo' => 'Mac con chip M1, M2, M3 o M4')
