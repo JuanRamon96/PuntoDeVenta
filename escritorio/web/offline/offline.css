@@ -19,3 +19,11 @@
 .pcoded-header #vtOfflineEstado * {
   color: #1d2a3a !important;
 }
+
+/* El encabezado mide 50px y sus elementos heredan line-height: 50px; con el relleno el recuadro
+   de "Caja / Última sincronización" medía ~62px y se salía por abajo del encabezado */
+.pcoded-header .vt-offline-estado {
+  line-height: 1.2;
+  padding: 6px 14px;
+  vertical-align: middle;
+}
