@@ -1319,7 +1319,7 @@
 		src="https://www.paypal.com/sdk/js?client-id=ARSS_P46LzNOJiIj32nIVdBiCqiWZJiwtlA8AU3q9e6nZbVDEI4R1C8mciFIxsM1xsgcQz6rNPiElJsC&currency=MXN"></script>
 
 	<script src="vistas/assets/plugins/zxing-wasm/zxing-reader.iife.js"></script>
-	<script src="vistas/assets/js/main.js?v=3"></script>
+	<script src="vistas/assets/js/main.js?v=4"></script>
 	<script src="vistas/assets/js/dashboard.js"></script>
 	<script src="vistas/assets/js/sucursales.js"></script>
 	<script src="vistas/assets/js/productos.js"></script>

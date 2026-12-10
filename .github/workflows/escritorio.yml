@@ -20,6 +20,8 @@ jobs:
         include:
           - os: windows-latest
             comando: dist:win -- --publish never
+          - os: windows-latest
+            comando: dist:win32 -- --publish never
           - os: macos-latest
             comando: dist:mac -- --x64 --arm64 --publish never
     runs-on: ${{ matrix.os }}
@@ -37,7 +39,7 @@ jobs:
           CSC_IDENTITY_AUTO_DISCOVERY: false
       - uses: actions/upload-artifact@v4
         with:
-          name: instaladores-${{ matrix.os }}
+          name: instaladores-${{ strategy.job-index }}
           path: |
             escritorio/dist/*.exe
             escritorio/dist/*.dmg

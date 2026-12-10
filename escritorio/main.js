@@ -81,6 +81,94 @@ async function imprimir(url) {
   }
 }
 
+// ---- Báscula (Web Serial) ----
+// Electron no trae el selector de puertos de Chrome: sin esto navigator.serial.requestPort() falla siempre.
+// Se muestra una lista dentro de la misma ventana; el puerto elegido la vez anterior aparece ya seleccionado.
+// Mientras la app siga abierta, al abrir "Granel" se reconecta sola (getPorts) sin volver a preguntar.
+function archivoBascula() {
+  return path.join(app.getPath('userData'), 'bascula.json');
+}
+
+function basculaGuardada() {
+  try {
+    return JSON.parse(fs.readFileSync(archivoBascula(), 'utf8'));
+  } catch (e) {
+    return null;
+  }
+}
+
+function mismoPuerto(a, b) {
+  if (!a || !b) {
+    return false;
+  }
+  if (a.vendorId && b.vendorId) {
+    return String(a.vendorId) === String(b.vendorId) && String(a.productId) === String(b.productId) &&
+      (!a.serialNumber || !b.serialNumber || a.serialNumber === b.serialNumber);
+  }
+  return !!a.portName && a.portName === b.portName;
+}
+
+async function elegirPuerto(puertos, webContents) {
+  if (!puertos.length) {
+    return '';
+  }
+  const guardada = basculaGuardada();
+  const opciones = {};
+  let preseleccion = puertos[0].portId;
+  for (const p of puertos) {
+    opciones[p.portId] = p.displayName && p.portName && !p.displayName.includes(p.portName)
+      ? `${p.displayName} (${p.portName})`
+      : (p.displayName || p.portName || p.portId);
+    if (mismoPuerto(guardada, p)) {
+      preseleccion = p.portId;
+    }
+  }
+  const elegido = await webContents.executeJavaScript(`Swal.fire({
+    title: 'Elige el puerto de la báscula',
+    text: 'Si no sabes cuál es, desconecta la báscula y vuelve a abrir esta lista: el que desaparezca es el de la báscula.',
+    input: 'select',
+    inputOptions: ${JSON.stringify(opciones)},
+    inputValue: ${JSON.stringify(preseleccion)},
+    showCancelButton: true,
+    confirmButtonText: 'Conectar',
+    cancelButtonText: 'Cancelar'
+  }).then((r) => (r.isConfirmed ? r.value : ''))`);
+  const puerto = puertos.find((p) => p.portId === elegido);
+  if (puerto) {
+    const { portName, vendorId, productId, serialNumber, displayName } = puerto;
+    fs.writeFileSync(archivoBascula(), JSON.stringify({ portName, vendorId, productId, serialNumber, displayName }));
+  }
+  return puerto ? puerto.portId : '';
+}
+
+function configurarBascula(ses) {
+  ses.on('select-serial-port', (event, lista, webContents, callback) => {
+    event.preventDefault();
+    const puertos = [...lista];
+    const agregado = (e, p) => puertos.push(p);
+    const quitado = (e, p) => {
+      const i = puertos.findIndex((x) => x.portId === p.portId);
+      if (i >= 0) {
+        puertos.splice(i, 1);
+      }
+    };
+    ses.on('serial-port-added', agregado);
+    ses.on('serial-port-removed', quitado);
+    // Windows a veces avisa de los puertos un instante después
+    new Promise((r) => setTimeout(r, puertos.length ? 0 : 1500))
+      .then(() => {
+        ses.removeListener('serial-port-added', agregado);
+        ses.removeListener('serial-port-removed', quitado);
+        return elegirPuerto(puertos, webContents);
+      })
+      .then((id) => callback(id || ''))
+      .catch((e) => {
+        console.error(e);
+        callback('');
+      });
+  });
+}
+
 function archivoEstatico(ruta) {
   // Fotos de productos, logo y clasificaciones se bajan a la carpeta de datos del equipo
   const descargadas = path.join(app.getPath('userData'), 'imagenes');
@@ -154,6 +242,7 @@ app.whenReady().then(async () => {
     imprimir
   });
   protocol.handle('app', manejar);
+  configurarBascula(session.defaultSession);
   crearVentana();
 });
 

@@ -326,7 +326,10 @@ jQuery(document).ready(function ($) {
     // la niegan ("not granted") hasta recargar. Por eso primero se sale de pantalla completa
     // (el handler de fullscreenchange de caja.js cierra la caja) y luego se piden los puertos.
     // El click sigue siendo valido para requestPort() porque la activacion dura unos segundos.
-    const salirPantallaCompleta = document.fullscreenElement && document.exitFullscreen
+    // En la app de escritorio el selector de puertos es una ventana del propio sistema (no del
+    // navegador), asi que no hace falta salir de pantalla completa ni cerrar la caja.
+    const enAppEscritorio = location.protocol === 'app:';
+    const salirPantallaCompleta = !enAppEscritorio && document.fullscreenElement && document.exitFullscreen
       ? document.exitFullscreen().catch(() => {})
       : Promise.resolve();
 
@@ -337,14 +340,16 @@ jQuery(document).ready(function ($) {
         Swal.fire({
           icon: 'success',
           title: 'La bascula se conecto correctamente',
-          text: 'Presiona "Abrir caja" para continuar vendiendo.'
+          text: enAppEscritorio ? '' : 'Presiona "Abrir caja" para continuar vendiendo.'
         });
       })
       .catch(err => {
         let texto = 'Error al conectar con la bascula: ' + err;
 
         if (err && err.name === 'NotFoundError') {
-          texto = 'No se selecciono ningun puerto. Verifica que la bascula este conectada y encendida, y elige su puerto en la ventana del navegador.';
+          texto = enAppEscritorio
+            ? 'No se conecto ninguna bascula. Verifica que este conectada por USB, encendida y con su driver instalado (debe aparecer como puerto COM en Windows), y elige su puerto en la lista.'
+            : 'No se selecciono ningun puerto. Verifica que la bascula este conectada y encendida, y elige su puerto en la ventana del navegador.';
         } else if (err && err.name === 'SecurityError') {
           texto = 'El navegador bloqueo el acceso a los puertos. Revisa los permisos del sitio o abre el sistema desde http://localhost.';
         } else if (err && err.name === 'NetworkError') {
